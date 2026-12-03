@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import InviteBand from '../components/InviteBand.astro';
+---
+
+<BaseLayout title="FAQ" description="Häufig gestellte Fragen zur MotoCrew, zum freiwilligen Engagement und zur unverbindlichen Vormerkung.">
+  <PageHeader eyebrow="FAQ" title="Häufig gestellte Fragen" />
+  <section class="section-sm"><div class="container-mc max-w-3xl"><FaqList /></div></section>
+  <InviteBand />
+</BaseLayout>

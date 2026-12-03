@@ -1,0 +1,23 @@
+---
+import { faqs } from '../data/faq';
+import Icon from './Icon.astro';
+interface Props { limit?: number }
+const { limit } = Astro.props;
+const items = limit ? faqs.slice(0, limit) : faqs;
+---
+
+<div class="divide-y divide-line border-y border-line">
+  {items.map((f) => (
+    <details class="group">
+      <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-5 py-4 font-display text-base font-bold text-white transition-colors marker:hidden hover:text-neon sm:text-lg [&::-webkit-details-marker]:hidden">
+        {f.q}
+        <span aria-hidden="true" class="grid size-8 shrink-0 place-items-center bg-graphite text-neon transition-transform duration-300 group-open:rotate-45"><Icon name="plus" size={18} /></span>
+      </summary>
+      <p class="max-w-2xl pb-5 text-muted">{f.a}</p>
+    </details>
+  ))}
+</div>
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+})} />

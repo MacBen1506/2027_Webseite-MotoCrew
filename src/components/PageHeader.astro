@@ -1,0 +1,13 @@
+---
+interface Props { eyebrow?: string; title: string; lead?: string }
+const { eyebrow, title, lead } = Astro.props;
+---
+
+<section class="relative overflow-hidden border-b border-line">
+  <div class="absolute -right-16 top-0 hidden h-full w-48 -skew-x-[18deg] bg-graphite/70 md:block" aria-hidden="true"></div>
+  <div class="container-mc relative py-10 sm:py-14 lg:py-16">
+    {eyebrow && <p class="eyebrow hero-in mb-4">{eyebrow}</p>}
+    <h1 class="h-page hero-in hero-in-2 max-w-3xl">{title}</h1>
+    {lead && <p class="lead hero-in hero-in-3 mt-4">{lead}</p>}
+  </div>
+</section>

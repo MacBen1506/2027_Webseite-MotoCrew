@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import { sortedEvents, formatDate } from '../data/events';
+
+const list = sortedEvents().filter((e) => e.selectable);
+const icon = (c: string) => (c === 'Radrennen' ? 'bike' : c === 'Triathlon' ? 'waves' : 'star');
+const hints = [
+  { icon: 'shield', t: 'Unverbindlich', d: 'Deine Vormerkung verpflichtet weder dich noch uns.' },
+  { icon: 'heart', t: 'Freiwillig & unentgeltlich', d: 'Die Mitwirkung erfolgt freiwillig und unentgeltlich.' },
+  { icon: 'mail', t: 'Eingangsbestätigung', d: 'Sie bestätigt nur den Eingang – sie ist keine Einsatzzusage.' },
+  { icon: 'badge', t: 'Einsatzzusage', d: 'Eine verbindliche Zusage erfolgt separat durch die Organisation.' },
+];
+---
+
+<BaseLayout title="Unverbindlich vormerken" description="Wähle die Veranstaltungen aus, bei denen du gerne Teil der MotoCrew sein möchtest – unverbindlich, freiwillig und unentgeltlich.">
+  <PageHeader eyebrow="Vormerkung" title="Dein nächster Einsatz." lead="Wähle die Veranstaltungen aus, bei denen du gerne Teil der MotoCrew sein möchtest." />
+
+  <section class="section-sm">
+    <div class="container-mc max-w-4xl">
+      <form id="preload-form" class="space-y-12" autocomplete="on">
+        <!-- 1 · Veranstaltungen -->
+        <fieldset>
+          <legend class="mb-1 flex items-center gap-3 font-display text-xl font-extrabold text-white sm:text-2xl"><span class="text-neon">1</span> Veranstaltungen</legend>
+          <div class="mb-4 mt-3 flex flex-wrap items-center justify-between gap-3" id="select-tools" hidden>
+            <label class="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
+              <input type="checkbox" id="select-all" class="size-5 accent-[#dfff00]" />
+              Alle verfügbaren auswählen
+            </label>
+            <div class="flex items-center gap-4">
+              <p id="count" class="text-sm text-muted" aria-live="polite">Keine Veranstaltung ausgewählt</p>
+              <button type="button" id="clear-all" class="min-h-11 text-sm font-semibold text-neon underline-offset-4 hover:underline disabled:opacity-40 disabled:no-underline" disabled>Auswahl aufheben</button>
+            </div>
+          </div>
+          <ul class="grid gap-3 sm:grid-cols-2">
+            {list.map((e) => (
+              <li>
+                <label class="pick h-full">
+                  <input type="checkbox" name="events" value={e.slug} class="event-cb sr-only" />
+                  <span class="pick-box"><Icon name="check" size={16} /></span>
+                  <span class="min-w-0">
+                    <span class="block font-display text-lg font-bold leading-snug text-white">{e.title}</span>
+                    <span class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+                      <span class="inline-flex items-center gap-1.5"><Icon name={icon(e.category)} size={16} class="text-neon" />{e.category}</span>
+                      <span class="inline-flex items-center gap-1.5"><Icon name="calendar" size={16} />{formatDate(e)}</span>
+                      {e.location && <span class="inline-flex items-center gap-1.5"><Icon name="pin" size={16} />{e.location}</span>}
+                    </span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+
+        <!-- 2 · Angaben -->
+        <fieldset>
+          <legend class="mb-5 flex items-center gap-3 font-display text-xl font-extrabold text-white sm:text-2xl"><span class="text-neon">2</span> Deine Angaben</legend>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div><label class="label" for="vorname">Vorname</label><input class="field" id="vorname" name="vorname" autocomplete="given-name" /></div>
+            <div><label class="label" for="nachname">Nachname</label><input class="field" id="nachname" name="nachname" autocomplete="family-name" /></div>
+            <div><label class="label" for="email">E-Mail-Adresse</label><input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" /></div>
+            <div><label class="label" for="mobil">Mobilfunknummer</label><input class="field" id="mobil" name="mobil" type="tel" autocomplete="tel" inputmode="tel" /></div>
+            <div class="sm:col-span-2"><label class="label" for="bemerkung">Bemerkungen <span class="font-normal text-muted">(optional)</span></label><textarea class="field min-h-28" id="bemerkung" name="bemerkung" rows="4"></textarea></div>
+          </div>
+        </fieldset>
+
+        <!-- 3 · Hinweise -->
+        <section aria-labelledby="hinweise-h">
+          <h2 id="hinweise-h" class="mb-5 flex items-center gap-3 font-display text-xl font-extrabold text-white sm:text-2xl"><span class="text-neon">3</span> Gut zu wissen</h2>
+          <ul class="grid gap-4 sm:grid-cols-2">
+            {hints.map((h) => (
+              <li class="card flex gap-4 p-5">
+                <span class="icon-box"><Icon name={h.icon} size={20} /></span>
+                <div><p class="font-display font-bold text-white">{h.t}</p><p class="mt-1 text-sm text-muted">{h.d}</p></div>
+              </li>
+            ))}
+          </ul>
+          <!-- Platz für die späteren Datenschutzhinweise (Einwilligung/Verlinkung) -->
+          <div id="datenschutz-hinweis" class="mt-5 border border-dashed border-line p-5 text-sm text-muted">
+            <p>Hinweise zum Datenschutz ergänzen wir, bevor die Vormerkung freigeschaltet wird. Allgemeines findest du in der <a href="/datenschutz/" class="text-neon underline underline-offset-4">Datenschutzerklärung</a>.</p>
+          </div>
+        </section>
+
+        <!-- Absenden -->
+        <div class="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center">
+          <button type="submit" class="btn btn-primary" disabled aria-disabled="true" aria-describedby="preview-note">Jetzt unverbindlich vormerken</button>
+          <p id="preview-note" class="inline-flex items-center gap-2 border border-dashed border-neon/40 px-3 py-2 text-xs font-semibold text-neon">
+            <Icon name="info" size={16} />Vorschau: Absenden ist noch nicht aktiv. Es werden keine Daten übertragen.
+          </p>
+        </div>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('preload-form') as HTMLFormElement;
+  const all = document.getElementById('select-all') as HTMLInputElement;
+  const clear = document.getElementById('clear-all') as HTMLButtonElement;
+  const count = document.getElementById('count') as HTMLElement;
+  const tools = document.getElementById('select-tools') as HTMLElement;
+  const cbs = [...document.querySelectorAll<HTMLInputElement>('.event-cb')];
+
+  // Das Formular überträgt in Version 0.1.1 nichts – auch nicht per Enter-Taste.
+  form.addEventListener('submit', (e) => e.preventDefault());
+
+  const sync = () => {
+    const n = cbs.filter((c) => c.checked).length;
+    all.checked = n === cbs.length && n > 0;
+    all.indeterminate = n > 0 && n < cbs.length;
+    clear.disabled = n === 0;
+    count.textContent = n === 0 ? 'Keine Veranstaltung ausgewählt' : n === 1 ? '1 Veranstaltung ausgewählt' : `${n} Veranstaltungen ausgewählt`;
+  };
+  all.addEventListener('change', () => { cbs.forEach((c) => (c.checked = all.checked)); sync(); });
+  clear.addEventListener('click', () => { cbs.forEach((c) => (c.checked = false)); sync(); all.focus(); });
+  cbs.forEach((c) => c.addEventListener('change', sync));
+
+  // Vorauswahl über ?event=<slug> (mehrfach möglich)
+  const pre = new URLSearchParams(location.search).getAll('event');
+  cbs.forEach((c) => { if (pre.includes(c.value)) c.checked = true; });
+  tools.hidden = false;
+  sync();
+</script>

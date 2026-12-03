@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo/motocrew-logo.webp';
+import { nav, footerLegal, site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="relative border-t border-line bg-graphite/50">
+  <div class="absolute left-0 top-0 h-[3px] w-1/4 bg-neon" aria-hidden="true" style="clip-path: polygon(0 0,100% 0,calc(100% - .6rem) 100%,0 100%)"></div>
+  <div class="container-mc py-10 md:py-12">
+    <div class="grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-start md:gap-16">
+      <div class="flex items-center gap-5">
+        <Image src={logo} alt="MotoCrew" width={200} class="h-auto w-28 shrink-0 sm:w-36" loading="lazy" />
+        <p class="max-w-sm text-sm text-muted">{site.footerText}</p>
+      </div>
+      <nav aria-label="Footer-Navigation">
+        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
+          {nav.map((i) => <li><a href={i.href} class="text-silver/90 hover:text-neon">{i.label}</a></li>)}
+          <li><a href="/vormerkung/" class="font-semibold text-neon hover:underline">Vormerken</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="mt-8 flex flex-col gap-3 border-t border-line pt-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} MotoCrew</p>
+      {site.social.length > 0 && (
+        <ul class="flex gap-4" aria-label="Soziale Netzwerke">
+          {site.social.map((s) => <li><a href={s.href} rel="noopener noreferrer" class="hover:text-neon">{s.label}</a></li>)}
+        </ul>
+      )}
+      <ul class="flex gap-5">{footerLegal.map((i) => <li><a href={i.href} class="hover:text-neon">{i.label}</a></li>)}</ul>
+    </div>
+  </div>
+</footer>

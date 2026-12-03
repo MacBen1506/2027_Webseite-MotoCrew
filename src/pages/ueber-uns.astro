@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import InviteBand from '../components/InviteBand.astro';
+
+const values = [
+  { icon: 'users', t: 'Gemeinschaft & Teamgeist', d: 'Wir sind gemeinsam stärker – im Einsatz und darüber hinaus.' },
+  { icon: 'flame', t: 'Leidenschaft', d: 'Die Freude am Motorradfahren ist unser gemeinsamer Antrieb.' },
+  { icon: 'shield', t: 'Verantwortung & Zuverlässigkeit', d: 'Veranstaltungen sollen sich auf uns verlassen können.' },
+  { icon: 'star', t: 'Gemeinsame Erlebnisse', d: 'Jeder Einsatz bringt Momente, die verbinden.' },
+];
+---
+
+<BaseLayout title="Über uns" description="Die MotoCrew ist eine Gemeinschaft freiwilliger Motorradfahrer, die als Volunteers Veranstaltungen in ganz Deutschland unterstützen.">
+  <PageHeader eyebrow="Über uns" title="Eine Leidenschaft. Eine Crew." lead="Uns verbindet die Leidenschaft fürs Motorradfahren und die Freude daran, gemeinsam etwas zu bewegen. Als Volunteers unterstützen wir unterschiedliche Veranstaltungen in ganz Deutschland – freiwillig, unentgeltlich und als Gemeinschaft." />
+
+  <section class="section-sm">
+    <div class="container-mc grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+      <div class="reveal order-2 lg:order-1">
+        <h2 class="h-section">Wer wir sind</h2>
+        <div class="mt-4 space-y-4 text-silver/90 sm:text-lg">
+          <p>Die MotoCrew ist eine Gemeinschaft freiwillig engagierter Motorradfahrer. Wir unterstützen Sportveranstaltungen, aber auch andere Veranstaltungsformate – innerhalb Deutschlands und nicht auf eine Region beschränkt.</p>
+          <p>Wir sind kein kommerzieller Anbieter. Alle, die bei der MotoCrew mitwirken, tun das freiwillig und unentgeltlich.</p>
+        </div>
+      </div>
+      <Photo name="about/intro" alt="Die MotoCrew gemeinsam im Einsatz" class="reveal order-1 aspect-[16/10] lg:order-2" label="Teamfoto folgt" sizes="(min-width:1024px) 50vw, 100vw" />
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container-mc">
+      <h2 class="h-section reveal">Was uns verbindet</h2>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {values.map((v) => (
+          <li class="card reveal p-6">
+            <span class="icon-box"><Icon name={v.icon} size={22} /></span>
+            <h3 class="mt-4 font-display text-lg font-bold leading-snug text-white">{v.t}</h3>
+            <p class="mt-1.5 text-sm text-muted">{v.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container-mc grid gap-8 lg:grid-cols-2 lg:gap-16">
+      <div class="reveal border-l-4 border-neon pl-5 sm:pl-7">
+        <p class="eyebrow mb-3">Warum wir uns engagieren</p>
+        <p class="font-display text-xl font-bold leading-snug text-white sm:text-2xl">„Die Freude daran, gemeinsam etwas zu bewegen.“</p>
+        <p class="mt-4 text-muted">Das ist unsere Motivation: Wir tun, was wir gerne tun – Motorrad fahren – und machen damit Veranstaltungen möglich. Freiwillig, unentgeltlich und als Gemeinschaft.</p>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow mb-3">Unser Engagement bei Veranstaltungen</p>
+        <p class="text-silver/90 sm:text-lg">Bei den Veranstaltungen, die wir unterstützen, sind wir als Crew im Einsatz. Welche Aufgaben wir dort übernehmen, stellen wir dir bei den einzelnen Veranstaltungen vor.</p>
+        <a href="/veranstaltungen/" class="mt-5 inline-flex items-center gap-2 font-display font-bold text-neon hover:underline">Veranstaltungen ansehen <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container-mc">
+      <h2 class="h-section reveal">Teamfotos & Impressionen</h2>
+      <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        <Photo name="team/team-1" alt="Teamfoto 1" class="reveal col-span-2 aspect-[16/9] lg:col-span-1 lg:aspect-[4/3]" label="Teamfoto folgt" sizes="(min-width:1024px) 33vw, 100vw" compact />
+        <Photo name="team/team-2" alt="Teamfoto 2" class="reveal aspect-[4/3]" label="Teamfoto folgt" sizes="(min-width:1024px) 33vw, 50vw" compact />
+        <Photo name="team/team-3" alt="Teamfoto 3" class="reveal aspect-[4/3]" label="Teamfoto folgt" sizes="(min-width:1024px) 33vw, 50vw" compact />
+      </div>
+    </div>
+  </section>
+
+  <InviteBand />
+</BaseLayout>

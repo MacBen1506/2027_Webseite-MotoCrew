@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import { events, formatDate, hasInfo, preloadStatusLabel, type MotoEvent } from '../../data/events';
+
+export function getStaticPaths() {
+  return events.map((event) => ({ params: { slug: event.slug }, props: { event } }));
+}
+const e = Astro.props.event as MotoEvent;
+const i = e.info;
+const catIcon = e.category === 'Radrennen' ? 'bike' : e.category === 'Triathlon' ? 'waves' : 'star';
+
+// Bereiche werden nur gerendert, wenn Inhalte vorliegen.
+const blocks = [
+  { icon: 'heart', title: 'Dein freiwilliger Einsatz', paras: i.engagement },
+  { icon: 'clock', title: 'Einsatzzeiten', paras: i.times },
+  { icon: 'pin', title: 'Treffpunkt', paras: i.meetingPoint ? [i.meetingPoint] : undefined },
+  { icon: 'check', title: 'Voraussetzungen', paras: i.requirements, list: true },
+  { icon: 'info', title: 'Organisatorische Hinweise', paras: i.notes, list: true },
+].filter((b) => b.paras && b.paras.length > 0);
+---
+
+<BaseLayout title={e.title} description={e.summary}>
+  <section class="relative isolate overflow-hidden border-b border-line">
+    <div class="absolute inset-0 -z-10">
+      <Photo name={`events/${e.slug}`} alt={e.title} class="h-full w-full" label="Veranstaltungsfoto folgt" corner priority sizes="100vw" widths={[800, 1280, 1920]} />
+      <div class="absolute inset-0 bg-ink/70"></div>
+      <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-ink to-transparent"></div>
+    </div>
+    <div class="container-mc pb-10 pt-8 sm:pb-14 sm:pt-12 lg:pb-16 lg:pt-20">
+      <a href="/veranstaltungen/" class="flex w-fit items-center gap-2 text-sm font-semibold text-silver/80 hover:text-neon"><Icon name="arrowleft" size={16} /> Alle Veranstaltungen</a>
+      <p class="eyebrow mt-8 flex w-fit"><Icon name={catIcon} size={16} />{e.category} · {e.year}</p>
+      <h1 class="h-page mt-3 max-w-3xl">{e.title}</h1>
+      <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-silver">
+        <li class="flex items-center gap-2.5"><Icon name="calendar" size={20} class="text-neon" /><time datetime={e.date ?? undefined} class="font-semibold">{formatDate(e)}</time></li>
+        {e.location && <li class="flex items-center gap-2.5"><Icon name="pin" size={20} class="text-neon" />{e.location}</li>}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container-mc grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+      <div class="space-y-8">
+        <div class="reveal">
+          <h2 class="h-section">Die Veranstaltung</h2>
+          {(i.description?.length ? i.description : [e.summary]).map((p) => <p class="mt-4 text-silver/90 sm:text-lg">{p}</p>)}
+        </div>
+
+        {blocks.map((b) => (
+          <div class="card reveal p-6">
+            <h2 class="flex items-center gap-3 font-display text-xl font-bold text-white"><span class="icon-box"><Icon name={b.icon} size={20} /></span>{b.title}</h2>
+            {b.list
+              ? <ul class="mt-4 list-disc space-y-1.5 pl-5 text-silver/90">{b.paras!.map((p) => <li>{p}</li>)}</ul>
+              : b.paras!.map((p) => <p class="mt-4 text-silver/90">{p}</p>)}
+          </div>
+        ))}
+
+        {!hasInfo(i) && (
+          <div class="reveal flex gap-4 border border-dashed border-line p-6">
+            <span class="icon-box"><Icon name="info" size={20} /></span>
+            <div>
+              <h2 class="font-display text-lg font-bold text-white">Einsatzinformationen folgen</h2>
+              <p class="mt-1 text-sm text-muted">Informationen zu Einsatzzeiten, Treffpunkt und organisatorischen Hinweisen stellen wir bereit, sobald sie bestätigt sind.</p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <aside class="lg:sticky lg:top-24 lg:self-start">
+        <div class="card reveal p-6 sm:p-7">
+          <p class="eyebrow">Mitmachen</p>
+          <h2 class="mt-3 font-display text-2xl font-extrabold leading-tight text-white">Du bist gerne dabei?</h2>
+          <p class="mt-3 text-sm text-muted">Die Vormerkung ist unverbindlich. Eine Einsatzzusage erfolgt separat durch die Organisation. Alle Einsätze sind freiwillig und unentgeltlich.</p>
+          {e.preloadStatus && <p class="mt-3 text-sm font-semibold text-neon">{preloadStatusLabel[e.preloadStatus]}</p>}
+          {e.selectable
+            ? <a href={`/vormerkung/?event=${e.slug}`} class="btn btn-primary mt-6 w-full">Unverbindlich vormerken</a>
+            : <p class="mt-6 text-sm text-muted">Für diese Veranstaltung ist die Vormerkung derzeit nicht möglich.</p>}
+          <a href="/veranstaltungen/" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-silver/80 hover:text-neon"><Icon name="arrowleft" size={16} /> Zur Übersicht</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

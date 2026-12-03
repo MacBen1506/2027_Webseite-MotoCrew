@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import EventCard from '../../components/EventCard.astro';
+import InviteBand from '../../components/InviteBand.astro';
+import { events, sortedEvents } from '../../data/events';
+
+const years = [...new Set(events.map((e) => e.year))].sort();
+---
+
+<BaseLayout title="Veranstaltungen" description="Veranstaltungen, die die MotoCrew als Volunteers unterstützt – unverbindlich vormerken.">
+  <PageHeader eyebrow="Veranstaltungen" title="Wo wir dabei sind" lead="Noch nicht bestätigte Termine sind mit „Termin folgt“ gekennzeichnet." />
+  <section class="section-sm">
+    <div class="container-mc space-y-12">
+      {years.map((y) => (
+        <div>
+          <h2 class="mb-6 flex items-center gap-4 font-display text-2xl font-extrabold text-white"><span class="text-neon">{y}</span><span class="h-px flex-1 bg-line" aria-hidden="true"></span></h2>
+          <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {sortedEvents(events.filter((e) => e.year === y)).map((e) => <li><EventCard event={e} /></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+  <InviteBand title="Du willst dabei sein?" text="Wähle in der unverbindlichen Vormerkung eine, mehrere oder alle Veranstaltungen aus." />
+</BaseLayout>

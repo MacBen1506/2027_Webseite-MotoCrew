@@ -1,0 +1,71 @@
+---
+import { nav } from '../data/site';
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(href);
+---
+
+<header id="site-header" class="sticky top-0 z-50 border-b border-line bg-ink/90 backdrop-blur-md">
+  <div class="container-mc flex h-16 items-center justify-between gap-4">
+    <a href="/" class="shrink-0" aria-label="MotoCrew – Startseite">
+      <img src="/logo/motocrew-wordmark.svg" alt="MotoCrew" width="420" height="68" class="h-6 w-auto sm:h-7" />
+    </a>
+
+    <nav aria-label="Hauptnavigation" class="hidden items-center gap-7 lg:flex">
+      {nav.map((i) => (
+        <a href={i.href} aria-current={isActive(i.href) ? 'page' : undefined}
+          class:list={['nav-link text-sm font-semibold transition-colors hover:text-white', isActive(i.href) ? 'text-white' : 'text-silver/80']}>
+          {i.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="/vormerkung/" class="btn btn-primary btn-sm" aria-current={path.startsWith('/vormerkung') ? 'page' : undefined}>Vormerken</a>
+      <button id="menu-btn" type="button" class="grid size-11 place-items-center lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen">
+        <span class="burger"></span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-menu" aria-label="Mobile Navigation" hidden class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-ink shadow-2xl lg:hidden">
+    <ul class="container-mc py-2">
+      {nav.map((i) => (
+        <li class="border-b border-line last:border-0">
+          <a href={i.href} aria-current={isActive(i.href) ? 'page' : undefined}
+            class:list={['flex min-h-12 items-center justify-between font-display text-lg font-bold', isActive(i.href) ? 'text-neon' : 'text-silver']}>
+            {i.label}<span class="text-neon/70" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('menu-btn') as HTMLButtonElement;
+  const menu = document.getElementById('mobile-menu') as HTMLElement;
+  const root = document.documentElement;
+  const links = () => [...menu.querySelectorAll<HTMLAnchorElement>('a')];
+  const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
+  function set(open: boolean, returnFocus = false) {
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+    menu.hidden = !open;
+    root.classList.toggle('menu-open', open);
+    if (open) links()[0]?.focus();
+    else if (returnFocus) btn.focus();
+  }
+  btn.addEventListener('click', () => set(!isOpen()));
+  menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { set(false, true); return; }
+    if (e.key === 'Tab') { // Fokus innerhalb von Button + Menü halten
+      const items: HTMLElement[] = [btn, ...links()];
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }
+    }
+  });
+  matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches && isOpen()) set(false); });
+</script>

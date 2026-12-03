@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  ogImage?: string;
+}
+const { title, description = site.description, noindex = false, ogImage = '/og-default.png' } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – Motorradbegleitung für Veranstaltungen`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const og = new URL(ogImage, site.url).href;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#080D12" />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/logo/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a href="#inhalt" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-neon focus:text-ink focus:px-4 focus:py-2 focus:font-bold">Zum Inhalt springen</a>
+    <Header />
+    <main id="inhalt"><slot /></main>
+    <Footer />
+    <script>
+      // Dezentes Einblenden – nur für Bereiche unterhalb des Sichtfelds und nur bei erlaubter Bewegung.
+      // Ohne JavaScript oder bei prefers-reduced-motion bleibt jeder Inhalt sichtbar.
+      const els = [...document.querySelectorAll<HTMLElement>('.reveal')];
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -6% 0px' });
+        els.forEach((el) => {
+          if (el.getBoundingClientRect().top > innerHeight * 0.9) { el.classList.add('reveal-ready'); io.observe(el); }
+        });
+      }
+    </script>
+  </body>
+</html>

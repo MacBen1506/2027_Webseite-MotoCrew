@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+
+/**
+ * Zeigt ein echtes Foto aus src/assets/photos/<name>.(jpg|png|webp|avif), sofern vorhanden,
+ * sonst einen dezenten, klar gekennzeichneten Platzhalter. Siehe src/assets/photos/README.md
+ */
+interface Props { name: string; alt: string; class?: string; label?: string; sizes?: string; priority?: boolean; widths?: number[]; compact?: boolean; style?: string; corner?: boolean }
+const { name, alt, class: cls = '', label = 'Foto folgt', sizes = '100vw', priority = false, widths = [480, 800, 1200, 1800], compact = false, style, corner = false } = Astro.props;
+
+const files = import.meta.glob<ImageMetadata>('../assets/photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' });
+const hit = Object.entries(files).find(([path]) => path.replace(/^\.\.\/assets\/photos\//, '').replace(/\.[a-z]+$/i, '') === name);
+const img = hit?.[1];
+---
+
+{img ? (
+  <div class:list={['photo', cls]} style={style}>
+    <Image src={img} alt={alt} widths={widths} sizes={sizes} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} />
+  </div>
+) : (
+  <div class:list={['photo photo-ph', corner && 'ph-corner', cls]} style={style} role="img" aria-label={alt ? `Platzhalter: ${alt}` : 'Platzhalter für Foto'}>
+    <div class="ph-inner">
+      <Icon name="camera" size={compact ? 22 : 30} />
+      <span class="ph-label">{label}</span>
+    </div>
+  </div>
+)}

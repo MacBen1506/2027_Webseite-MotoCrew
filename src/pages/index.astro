@@ -1,0 +1,165 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import SectionHead from '../components/SectionHead.astro';
+import EventCard from '../components/EventCard.astro';
+import Steps from '../components/Steps.astro';
+import FaqList from '../components/FaqList.astro';
+import InviteBand from '../components/InviteBand.astro';
+import logo from '../assets/logo/motocrew-logo.webp';
+import { sortedEvents } from '../data/events';
+
+const upcoming = sortedEvents();
+
+const pillars = [
+  { icon: 'heart', t: 'Freiwillig', d: 'Wir engagieren uns aus Überzeugung und Freude an der Sache.' },
+  { icon: 'hand', t: 'Unentgeltlich', d: 'Für unsere Einsätze erhalten wir weder Geld noch vergleichbare Gegenleistungen.' },
+  { icon: 'shield', t: 'Verantwortungsvoll', d: 'Veranstaltungen sollen sich auf uns verlassen können – und wir uns aufeinander.' },
+  { icon: 'users', t: 'Gemeinsam', d: 'Wir sind eine Gemeinschaft, in der jede und jeder mit anpackt.' },
+];
+const values = [
+  { icon: 'users', t: 'Gemeinschaft', d: 'Zusammen unterwegs sein, zusammen etwas bewegen.', big: true },
+  { icon: 'flame', t: 'Leidenschaft', d: 'Die Freude am Motorradfahren verbindet uns.' },
+  { icon: 'hand', t: 'Teamgeist', d: 'Wir unterstützen uns gegenseitig.' },
+  { icon: 'shield', t: 'Verantwortung & Zuverlässigkeit', d: 'Wenn wir zusagen, sind wir da.', big: true },
+  { icon: 'heart', t: 'Zusammenhalt', d: 'Auch über den Einsatz hinaus.' },
+  { icon: 'star', t: 'Gemeinsame Erlebnisse', d: 'Momente, an die wir uns gerne erinnern.' },
+];
+---
+
+<BaseLayout>
+  <!-- 1 · HERO -->
+  <section class="relative isolate overflow-hidden border-b border-line">
+    <div class="absolute inset-0 -z-10">
+      <Photo name="hero/hero" alt="Hero-Foto: MotoCrew im Einsatz" class="h-full w-full" label="Hero-Foto folgt" corner priority widths={[800, 1280, 1920, 2400]} sizes="100vw" />
+      <div class="absolute inset-0 bg-ink/65"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent"></div>
+    </div>
+    <div class="absolute inset-y-0 right-0 -z-[5] hidden w-[38%] -skew-x-[14deg] translate-x-10 border-l border-neon/20 bg-graphite/50 lg:block" aria-hidden="true"></div>
+    <div class="container-mc grid items-center gap-10 py-14 sm:py-20 lg:min-h-[min(41rem,calc(100svh-4rem))] lg:grid-cols-[1.25fr_0.75fr] lg:py-24">
+      <div>
+        <p class="eyebrow hero-in mb-5">Volunteers · Gemeinsam im Einsatz</p>
+        <h1 class="display h-hero hero-in hero-in-2 text-white">
+          Wir fahren<br />vorneweg.<br /><span class="text-neon">Gemeinsam.</span>
+        </h1>
+        <p class="hero-in hero-in-3 mt-6 max-w-xl text-[1.05rem] text-silver/90 sm:text-lg">
+          Motorradfahren verbindet. Gemeinsam unterstützen wir als Volunteers Veranstaltungen in ganz Deutschland – freiwillig, unentgeltlich und mit Leidenschaft.
+        </p>
+        <div class="hero-in hero-in-3 mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
+          <a href="/mitmachen/" class="btn btn-primary">Teil der Crew werden <Icon name="arrow" size={18} /></a>
+          <a href="/veranstaltungen/" class="btn btn-outline">Veranstaltungen entdecken</a>
+        </div>
+      </div>
+      <div class="hero-in hero-in-2 hidden justify-self-end lg:block">
+        <Image src={logo} alt="MotoCrew Logo" width={440} class="h-auto w-full max-w-[22rem] drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]" loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · EMOTIONALE VORSTELLUNG -->
+  <section class="section">
+    <div class="container-mc grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+      <div class="reveal relative mx-auto w-full max-w-md lg:max-w-none">
+        <div class="absolute -bottom-3 -right-3 h-full w-full border border-neon/40" aria-hidden="true" style="clip-path: polygon(8% 0,100% 0,100% 100%,0 100%)"></div>
+        <Photo name="about/intro" alt="Die MotoCrew gemeinsam im Einsatz" class="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/5]" label="Teamfoto folgt" sizes="(min-width:1024px) 40vw, 90vw" style="clip-path: polygon(8% 0,100% 0,100% 100%,0 100%)" />
+      </div>
+      <div class="reveal">
+        <p class="eyebrow mb-3">Die MotoCrew</p>
+        <h2 class="h-section">Eine Leidenschaft.<br />Eine Crew.</h2>
+        <div class="mt-5 space-y-4 text-silver/90 sm:text-lg">
+          <p>Uns verbindet die Leidenschaft fürs Motorradfahren und die Freude daran, gemeinsam etwas zu bewegen. Als Volunteers unterstützen wir unterschiedliche Veranstaltungen in ganz Deutschland – Sportveranstaltungen ebenso wie andere Formate.</p>
+          <p>Wir sind eine Gemeinschaft. Und genau das macht jeden Einsatz zu etwas Besonderem.</p>
+        </div>
+        <a href="/ueber-uns/" class="mt-6 inline-flex items-center gap-2 font-display font-bold text-neon hover:underline">Mehr über uns <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · KOMMENDE VERANSTALTUNGEN -->
+  <section class="section border-y border-line bg-graphite/40">
+    <div class="container-mc">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <SectionHead eyebrow="Kommende Veranstaltungen" title="Wo wir als Nächstes dabei sind" lead="Termine ohne Bestätigung sind mit „Termin folgt“ gekennzeichnet." />
+        <a href="/veranstaltungen/" class="btn btn-outline btn-sm shrink-0 self-start sm:self-auto">Alle Veranstaltungen</a>
+      </div>
+      <ul class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {upcoming.map((e) => <li><EventCard event={e} /></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 · FREIWILLIGES ENGAGEMENT -->
+  <section class="section">
+    <div class="container-mc grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+      <div class="reveal lg:sticky lg:top-28 lg:self-start">
+        <p class="eyebrow mb-3">Unser freiwilliges Engagement</p>
+        <h2 class="h-section">Aus Überzeugung. Nicht für Geld.</h2>
+        <p class="lead mt-4">Alle Motorradfahrerinnen und Motorradfahrer der MotoCrew engagieren sich freiwillig und unentgeltlich. Wir sind kein kommerzieller Anbieter – sondern eine Gemeinschaft, die Veranstaltungen unterstützt.</p>
+      </div>
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {pillars.map((p, i) => (
+          <li class="card reveal flex flex-col gap-4 p-6" style={`transition-delay:${(i % 2) * 80}ms`}>
+            <span class="icon-box"><Icon name={p.icon} size={22} /></span>
+            <div><h3 class="font-display text-lg font-bold text-white">{p.t}</h3><p class="mt-1.5 text-sm text-muted">{p.d}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5 · GEMEINSCHAFT -->
+  <section class="section border-y border-line bg-graphite/40">
+    <div class="container-mc">
+      <SectionHead eyebrow="Was uns verbindet" title="Mehr als nur Motorradfahren" />
+      <ul class="mt-10 grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+        {values.map((v) => (
+          <li class:list={['reveal bg-ink p-5 sm:p-7', v.big && 'col-span-2']}>
+            <Icon name={v.icon} size={26} class="text-neon" />
+            <h3 class="mt-4 font-display text-base font-bold leading-snug text-white sm:text-xl">{v.t}</h3>
+            <p class="mt-1.5 text-sm text-muted">{v.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 · EINBLICKE -->
+  <section class="section">
+    <div class="container-mc">
+      <SectionHead eyebrow="Einblicke" title="Unsere Einsätze in Bildern" lead="Hier zeigen wir echte Momente aus unseren Einsätzen." />
+      <div class="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Photo name="einsatz/einsatz-1" alt="Einsatzfoto 1" class="reveal col-span-2 aspect-[16/10] lg:row-span-2 lg:aspect-auto lg:min-h-[22rem]" label="Einsatzfoto folgt" sizes="(min-width:1024px) 50vw, 100vw" />
+        <Photo name="einsatz/einsatz-2" alt="Einsatzfoto 2" class="reveal aspect-[4/3]" label="Einsatzfoto folgt" sizes="(min-width:1024px) 25vw, 50vw" compact />
+        <Photo name="einsatz/einsatz-3" alt="Einsatzfoto 3" class="reveal aspect-[4/3]" label="Einsatzfoto folgt" sizes="(min-width:1024px) 25vw, 50vw" compact />
+        <Photo name="einsatz/einsatz-4" alt="Einsatzfoto 4" class="reveal col-span-2 aspect-[16/7]" label="Einsatzfoto folgt" sizes="(min-width:1024px) 50vw, 100vw" compact />
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · MITMACHEN -->
+  <section class="section border-y border-line bg-graphite/40">
+    <div class="container-mc">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <SectionHead eyebrow="Mitmachen" title="So wirst du Teil der Crew" lead="Unverbindlich, freiwillig und unkompliziert." />
+        <a href="/mitmachen/" class="btn btn-outline btn-sm shrink-0 self-start sm:self-auto">Mehr erfahren</a>
+      </div>
+      <div class="mt-10"><Steps /></div>
+    </div>
+  </section>
+
+  <!-- 8 · FAQ -->
+  <section class="section">
+    <div class="container-mc grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <SectionHead eyebrow="FAQ" title="Häufig gestellte Fragen" />
+      <div class="reveal">
+        <FaqList limit={5} />
+        <a href="/faq/" class="mt-6 inline-flex items-center gap-2 font-display font-bold text-neon hover:underline">Alle Fragen <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <InviteBand />
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo/motocrew-logo.webp';
+interface Props { title?: string; text?: string }
+const { title = 'Sei Teil der Crew.', text = 'Du fährst gerne Motorrad und möchtest gemeinsam mit anderen Veranstaltungen freiwillig unterstützen? Merk dich unverbindlich vor – wir freuen uns auf dich.' } = Astro.props;
+---
+
+<section class="section-sm">
+  <div class="container-mc">
+    <div class="card reveal relative grid items-center gap-8 overflow-hidden p-6 sm:p-10 md:grid-cols-[1.4fr_1fr] lg:p-14">
+      <div class="absolute inset-y-0 left-0 w-1.5 bg-neon" aria-hidden="true"></div>
+      <div>
+        <h2 class="h-section">{title}</h2>
+        <p class="lead mt-4">{text}</p>
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          <a href="/vormerkung/" class="btn btn-primary">Jetzt unverbindlich vormerken</a>
+          <a href="/mitmachen/" class="btn btn-outline">So funktioniert’s</a>
+        </div>
+      </div>
+      <Image src={logo} alt="MotoCrew Logo" width={420} class="mx-auto hidden h-auto w-full max-w-[16rem] md:block" loading="lazy" />
+    </div>
+  </div>
+</section>

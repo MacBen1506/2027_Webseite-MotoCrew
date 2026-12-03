@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Steps from '../components/Steps.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import InviteBand from '../components/InviteBand.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="Mitmachen" description="Werde Teil der MotoCrew: Merk dich unverbindlich für Veranstaltungen vor und unterstütze sie als Volunteer – freiwillig und unentgeltlich.">
+  <PageHeader eyebrow="Mitmachen" title="Werde Teil der Crew." lead="Du fährst gerne Motorrad, möchtest gemeinsam mit anderen etwas erleben und Veranstaltungen freiwillig unterstützen? Dann freuen wir uns darauf, dich kennenzulernen." />
+
+  <section class="section-sm">
+    <div class="container-mc">
+      <div class="card reveal flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
+        <span class="icon-box"><Icon name="heart" size={22} /></span>
+        <p class="text-silver/90 sm:text-lg"><strong class="text-white">Freiwillig und unentgeltlich.</strong> Alle Volunteers der MotoCrew engagieren sich ohne Bezahlung und ohne vergleichbare Gegenleistung – aus Leidenschaft fürs Motorradfahren und Freude an der Gemeinschaft.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container-mc">
+      <h2 class="h-section reveal mb-10">So läuft deine Vormerkung ab</h2>
+      <Steps />
+      <div class="mt-10"><a href="/vormerkung/" class="btn btn-primary">Jetzt unverbindlich vormerken <Icon name="arrow" size={18} /></a></div>
+    </div>
+  </section>
+
+  {site.requirements.length > 0 && (
+    <section class="section-sm">
+      <div class="container-mc">
+        <h2 class="h-section reveal">Voraussetzungen</h2>
+        <ul class="mt-6 list-disc space-y-2 pl-5 text-silver/90">{site.requirements.map((r) => <li>{r}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section-sm">
+    <div class="container-mc grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <h2 class="h-section reveal">Häufige Fragen</h2>
+      <div class="reveal"><FaqList limit={4} /></div>
+    </div>
+  </section>
+
+  <InviteBand title="Wir freuen uns auf dich." text="Wähle die Veranstaltungen, die zu dir passen – unverbindlich und ohne Verpflichtung." />
+</BaseLayout>
