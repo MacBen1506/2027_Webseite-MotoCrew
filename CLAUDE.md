@@ -22,6 +22,25 @@ Dauerhafte Projektvorgaben. Bei jeder Entwicklung beachten und aktuell halten (z
 - Hauptslogan (beibehalten): „Wir fahren vorneweg. Gemeinsam.“ Primäre CTA „Teil der Crew werden“, sekundär „Veranstaltungen entdecken“, Navigations-CTA „Vormerken“.
 - Footer: kein Werbehinweis „Keine Cookies · Kein Tracking“ (die technische Eigenschaft bleibt bestehen).
 
+## Pilotprojekt – wiederverwendbare Architektur
+- Die MotoCrew-Website ist Pilotprojekt für künftige Websites. Notion-Anbindung, FAQ-Verwaltung, geschützte Bereiche und automatisierte Veröffentlichung werden **modular, wartbar und projektübergreifend wiederverwendbar** gebaut – **ohne Overengineering**.
+- Muster: generische Schnittstelle `ContentSource<T>` (`src/lib/content-source.ts`), je Inhaltstyp ein Modul `src/lib/<typ>.ts` (Typen, Validator, Freigabefilter, Selektoren) und eine lokale Quelle `src/data/<typ>.local.ts`; später ersetzt ein Notion-Adapter nur die Quelle.
+- Architekturdokumente: `docs/architecture/` (Automatisierung, Crew-Bereich-Sicherheitsoptionen).
+
+## Hosting-Topologie und Kommunikation (verbindlich)
+- **Öffentliche statische Astro-Website:** bleibt bei **Phasedrei** (Plesk, klassisches Webhosting).
+- **n8n:** läuft auf dem eigenen **Hetzner-Server „Plattform2026“** (Docker, Traefik, bestehende n8n-Installation).
+- **Backend-Dienst für den geschützten Crew-Bereich:** kann grundsätzlich ebenfalls auf Plattform2026 betrieben werden. **Die endgültige Sicherheitsarchitektur wird vor der Implementierung in 0.5.0 gemeinsam abgestimmt**; bis dahin keine Festlegung und keine Implementierung.
+- **Volunteer-Kommunikation** – Eingangsbestätigungen, Einsatzzusagen, Absagen, Erinnerungen, Handbuch-Benachrichtigungen – läuft **ausschließlich über Notion und n8n**. Die Website versendet nichts; dafür ist **keine zusätzliche Website-Version** nötig.
+- Keine Änderungen an Phasedrei, Hetzner/Plattform2026, Notion, n8n oder DNS ohne ausdrückliche Freigabe.
+- Details: `docs/architecture/infrastructure-and-release.md`.
+
+## Release-Gate vor dem Go-live (verbindlich)
+- Vor dem produktiven Deployment müssen **sämtliche öffentlich erreichbaren Vorschauseiten und technischen Testzustände entfernt oder zuverlässig ausgeschlossen** werden – im Produktions-Build **nicht erzeugt** (`noindex`/`robots.txt` allein genügen nicht).
+- Betroffen (Stand 0.1.2): `/crew/handbuch-vorschau/` samt Beispieldaten und Verweisen, `?zustand=`-Fehlerzustandsvorschau, „Vorschau“-Hinweise, deaktivierte Absenden-Buttons, FAQ-Testeinträge (`test-*`), Platzhalter-Rechtstexte, Test-/Platzhalterdaten. Vollständige Tabelle: `docs/architecture/infrastructure-and-release.md`.
+- Vorgesehen: Umgebungsschalter im Build (z. B. `MOTOCREW_ENV=production`) und automatisiertes Release-Gate im Deploy-Workflow (bricht ab, wenn Vorschau-/Testmarker in `dist/` gefunden werden). Einplanung in 0.9.0; Freigabe zum Deployment nur durch den Projektverantwortlichen.
+- **Neue Vorschau-/Testartefakte müssen im Inventar des Dokuments ergänzt werden.**
+
 ## Technologie
 - Astro (statischer Build, `output: 'static'`), TypeScript (strict), Tailwind CSS 4 (`@tailwindcss/vite`), React nur bei echtem Bedarf, Markdown/MDX für redaktionelle Inhalte.
 - Schriften lokal via `@fontsource-variable/exo-2` und `@fontsource-variable/inter` (keine CDN-Einbindung).
@@ -50,31 +69,38 @@ Dauerhafte Projektvorgaben. Bei jeder Entwicklung beachten und aktuell halten (z
 - **Nichts erfinden:** keine Referenzen, Partner, Teilnehmerzahlen, Bewertungen, Termine, Orte, Firmendaten, Kontaktdaten. Unbestätigtes → „Termin folgt“ / Platzhalter.
 - Initiale Veranstaltungen: Eschborn–Frankfurt Radrennen (1. Mai 2027), IRONMAN Frankfurt 2027, Frankfurt City Triathlon 2027. Architektur (`src/data/events.ts`) muss beliebig viele Veranstaltungen, Regionen und Jahre tragen.
 - Veranstaltungs-Schema (`src/data/events.ts`): `info` (Beschreibung, Einsatz, Zeiten, Treffpunkt, Voraussetzungen, Hinweise) – **leere Bereiche blenden sich auf der Detailseite automatisch aus**; `preloadStatus` (`open`/`soon`/`closed`) wird nur angezeigt, wenn bestätigt (`null` = nichts anzeigen).
-- Seiten: Start, Über uns, Veranstaltungen, Veranstaltungsdetails, Mitmachen, Vormerkung, FAQ, Kontakt, Impressum, Datenschutz.
+- Seiten: Start, Über uns, Crew-Bereich (`/crew/`), Veranstaltungen, Veranstaltungsdetails, Mitmachen, Vormerkung, FAQ, Kontakt, Impressum, Datenschutz.
 
 ## Vormerkungssystem (ab 0.4.0)
 - Unverbindlich. Auswahl: eine, mehrere (Checkbox) oder alle Veranstaltungen.
 - Verbindliche Einsatzzusage **ausschließlich manuell** durch den Projektverantwortlichen; automatische Eingangsbestätigung ≠ Einsatzzusage.
+- Kommunikation mit Volunteers (Bestätigungen, Zusagen, Absagen, Erinnerungen, Handbuch-Hinweise) ausschließlich über Notion + n8n; keine Versandlogik in der Website.
 - Notion (später, führendes System), drei relationale Datenbanken: Motorradfahrer, Veranstaltungen, Vormerkungen. Ein Fahrer ↔ mehrere Veranstaltungen; pro Fahrer und Veranstaltung genau **eine** Vormerkung. Status: Vorgemerkt, Bestätigt, Warteliste, Abgelehnt, Zurückgezogen, Teilgenommen, No-Show. Struktur wird später gemeinsam abgestimmt.
 - n8n (später): serverseitige Validierung, Verarbeitung, Notion-Kommunikation, Dublettenprüfung, Eingangsbestätigung, Einsatzzusage nach manueller Freigabe, Erinnerungen, Veranstaltungs-/Briefing-Kommunikation.
 - Formular (ab 0.1.1): Auswahlkarten, Zähler, „Alle auswählen“ mit Zwischenzustand, „Auswahl aufheben“, Vorauswahl via `?event=<slug>` (mehrfach möglich), Tastaturbedienung. Felder: Vorname, Nachname, E-Mail, Mobilfunknummer, Bemerkungen (Pflichtfelder werden vor Integration abgestimmt). Bereich für Datenschutzhinweise vorbereitet. Button „Jetzt unverbindlich vormerken“.
 - **0.1.x: keine produktive Notion-/n8n-Anbindung; Absenden technisch deaktiviert, es werden keine personenbezogenen Daten gespeichert oder übertragen.** Die fehlende Übertragung ist in der Vorschau dezent als „Vorschau“-Hinweis erkennbar (nicht wie regulärer Inhalt gestaltet).
 
-## Geschützter Crew-Bereich (geplant ab 0.5.0 – noch keine Implementierung)
-- Zusätzlicher Bereich „Crew-Bereich“ mit einem **individuellen digitalen Handbuch pro Veranstaltung** für bestätigte Volunteers.
+## Geschützter Crew-Bereich (Vorbereitung ab 0.1.2, Funktion ab 0.5.0)
+- „Crew-Bereich“ mit **individuellem digitalem Handbuch pro Veranstaltung** für bestätigte Volunteers.
 - Zugang: **individuelles Passwort pro Veranstaltung**; in der ersten Ausbaustufe **keine persönlichen Benutzerkonten**.
-- Handbücher werden **in Notion gepflegt**; Änderungen sollen für Volunteers zeitnah sichtbar sein.
-- Geschützte Inhalte dürfen **nicht öffentlich abrufbar und nicht indexierbar** sein (`noindex`, kein Eintrag in Sitemap, keine Auslieferung im statischen Build).
-- **Verboten:** rein clientseitige Passwortprüfung; öffentlich freigegebene Notion-Links als vermeintlich geschützte Inhalte; Notion-Zugangsdaten im Frontend.
-- **Pflicht:** serverseitige Passwortprüfung und sicherer serverseitiger Abruf der Handbuchinhalte, z. B. über n8n.
-- Die konkrete Sicherheitsarchitektur (Passwort-Speicherung/-Hashing, Sitzungs-/Token-Konzept, Rate-Limiting, Caching, Hosting-Möglichkeiten bei Phasedrei) wird **vor der Implementierung gemeinsam abgestimmt**.
+- Handbücher werden **in Notion gepflegt**; Änderungen sollen zeitnah sichtbar sein.
+- Geschützte Inhalte dürfen **nicht öffentlich abrufbar und nicht indexierbar** sein.
+- **Verboten:** rein clientseitige Passwortprüfung; öffentlich freigegebene Notion-Links; Notion-Zugangsdaten im Frontend; fest hinterlegte Passwörter im Code; echte/vertrauliche Handbuchinhalte im Repository oder statischen Build.
+- **Pflicht:** serverseitige Passwortprüfung und sicherer serverseitiger Abruf (z. B. n8n bzw. separater abgesicherter Dienst, ggf. auf Plattform2026). **Die Sicherheitsarchitektur ist noch nicht entschieden** – Optionen und vorläufige Empfehlung stehen in `docs/architecture/crew-area-security-options.md` und werden vor der Implementierung gemeinsam abgestimmt.
+- **Stand 0.1.2 (nur visuelle Vorschau, keine Authentifizierung):**
+  - Navigation „Crew-Bereich“ mit Schloss-Icon (Desktop, mobil, Footer), `nav` in `src/data/site.ts`.
+  - `/crew/` Übersicht („Dein Einsatz. Deine Infos.“) aus der vorhandenen Veranstaltungsquelle `src/data/events.ts` (kein doppelter Datenbestand; öffentlich ist nur `handbookStatus`).
+  - `/crew/<slug>/` wiederverwendbare Passwortmaske (`PasswordGate.astro`): Anzeigen/Verbergen, vorbereitete Fehlermeldungen (Vorschau per `?zustand=leer|falsch|gesperrt|nicht-verfuegbar`), Absenden deaktiviert, es wird nichts geprüft oder übertragen.
+  - `/crew/handbuch-vorschau/` Darstellung eines Handbuchs (`handbook/Handbook.astro`, Modell `src/lib/handbook.ts`) **ausschließlich mit eindeutig gekennzeichneten Beispieldaten** (`src/data/crew/handbook-sample.ts`).
+  - Alle `/crew/*`-Seiten: `noindex`, nicht in der Sitemap. Vorschauseite und Testzustände unterliegen dem **Release-Gate** (siehe oben).
+  - **Echte Handbuchinhalte gehören nie in dieses Repository oder den statischen Build.**
 
-## Dynamische FAQ-Verwaltung über Notion (geplant ab 0.3.0/0.3.1 – noch keine Implementierung)
-- Sämtliche FAQs werden zentral in **einer Notion-Datenbank** gepflegt. Eigenschaften: Frage, Antwort, Kategorie, Reihenfolge, Veröffentlichen, Startseite anzeigen, Mitmachen anzeigen, Zuletzt bearbeitet, Zuletzt veröffentlicht, Veröffentlichungsstatus.
-- Alle FAQ-Komponenten (Startseite, Mitmachen, FAQ-Seite) werden aus dieser einen Datenquelle gespeist; `src/data/faq.ts` ist bis dahin Übergangsquelle.
-- n8n prüft regelmäßig, ob sich veröffentlichungsrelevante Inhalte geändert haben; bei Änderungen wird perspektivisch automatisiert ein **neuer statischer Astro-Build über GitHub Actions** ausgelöst und veröffentlicht. Eine regelmäßige KI-/Claude-Code-Ausführung ist dafür **nicht** erforderlich.
-- **Bei Fehlern bleibt die zuletzt erfolgreich veröffentlichte Website erhalten** (Build erst vollständig erfolgreich, dann atomar veröffentlichen; kein Teil-Upload).
-- Inhaltlich weiterhin: Notion liefert nur veröffentlichte Einträge; keine Notion-Zugangsdaten im Frontend oder Repository (nur GitHub Actions Secrets/n8n).
+## FAQ-Verwaltung über Notion (Architektur ab 0.1.2, Anbindung 0.3.0, Automatisierung 0.3.1)
+- Sämtliche FAQs kommen aus **einer zentralen Datenquelle** (`src/lib/faq.ts`, lokal: `src/data/faq.local.ts`). Alle FAQ-Komponenten (Startseite, Mitmachen, FAQ-Seite) nutzen sie über `getFaqs({ placement })` bzw. `getFaqsByCategory()`.
+- Modell = Notion-Eigenschaften: ID, Frage, Antwort, Kategorie, Reihenfolge, Veröffentlichen, Startseite anzeigen, Mitmachen anzeigen, Zuletzt bearbeitet, Zuletzt veröffentlicht, Veröffentlichungsstatus (`draft|in-review|published|archived`).
+- **Sichtbar ist nur, was `publish === true` UND `status === 'published'` hat.** Platzierung über `showOnHome`/`showOnJoin`. Validierung (`validateFaqs`) bricht den Build bei ungültigen Daten ab.
+- Notion-Adapter ersetzt später nur `activeSource()` in `src/lib/faq.ts`. Noch keine produktive Notion-Anbindung.
+- Automatisierung (Konzept, `docs/architecture/automation-notion-n8n-github.md`): Notion → n8n (erkennt veröffentlichungsrelevante Änderungen per Hash) → GitHub Actions → statischer Astro-Build → Phasedrei. n8n prüft regelmäßig; bei Änderung wird ein Build ausgelöst und veröffentlicht. **Keine regelmäßige KI-/Claude-Code-Ausführung nötig.** Bei Fehlern bleibt die zuletzt erfolgreich veröffentlichte Website erhalten (Staging-Build, Release-Verzeichnis, atomares Umschalten). Keine Notion-Zugangsdaten im Frontend/Repo (nur GitHub Secrets/n8n-Credentials); keine unnötigen Builds (Hash, Entprellung, concurrency). Noch keine produktiven Workflows.
 
 ## Sicherheit & Datenschutz
 - Keine API-Schlüssel/Zugangsdaten im Repo oder Frontend; `.env` ist ignoriert, nur `.env.example` mit Platzhaltern.
@@ -83,7 +109,7 @@ Dauerhafte Projektvorgaben. Bei jeder Entwicklung beachten und aktuell halten (z
 - DSGVO: keine externen Tracking-Dienste, keine unnötigen Cookies, keine externen Schriften/CDNs.
 
 ## Qualität
-- Responsive, semantisches HTML, Barrierefreiheit (Fokus, Skip-Link, Kontraste, `prefers-reduced-motion`), SEO (Meta, Open Graph, Canonical, Sitemap, robots.txt), optimierte Bilder, möglichst wenig JS (aktuell nur Menü mit Fokus-Trap/Escape/Scroll-Sperre, Scroll-Einblendung, Vormerkungs-Auswahl).
+- Responsive, semantisches HTML, Barrierefreiheit (Fokus, Skip-Link, Kontraste, `prefers-reduced-motion`), SEO (Meta, Open Graph, Canonical, Sitemap, robots.txt), optimierte Bilder, möglichst wenig JS (aktuell nur Menü mit Fokus-Trap/Escape/Scroll-Sperre, Scroll-Einblendung, Vormerkungs-Auswahl, Anzeigen/Verbergen im Passwortfeld der Vorschau).
 - Responsive Regeln: getestet bei 320/375/390/430/768/1024/1440/1920 px; kein horizontales Overflow; Überschriften per `clamp()`; **Inhalte müssen ohne JavaScript sichtbar sein** (`.reveal` wird nur per JS für Bereiche unterhalb des Sichtfelds und nur ohne `prefers-reduced-motion` ausgeblendet).
 - Dev-Toolbar ist deaktiviert (`devToolbar.enabled: false`).
 - Lighthouse-Ziel je ≥ 95 (Performance, Accessibility, Best Practices, SEO). Vor Abnahme: `npm run build` und `npm run check`.
@@ -99,7 +125,8 @@ Dauerhafte Projektvorgaben. Bei jeder Entwicklung beachten und aktuell halten (z
 - `trailingSlash: 'always'` + `build.format: 'directory'` → sauberes Hosting auf Plesk ohne Rewrite-Regeln.
 - Kein React in 0.1.0 – alles Astro + Vanilla-JS (progressive enhancement).
 - Impressum/Datenschutz sind Platzhalter (`noindex`) bis zur Lieferung der Angaben.
-- Scroll-Reveal als Progressive Enhancement (nie `opacity:0` im statischen CSS).
+- Scroll-Reveal **und** Seitenkopf-Einblendung (`.hero-in`) als Progressive Enhancement: nie `opacity:0` im statischen CSS; Animationen nur unter `.js`. Ohne JavaScript ist alles sofort sichtbar.
+- Entscheidung zur Sicherheitsarchitektur des Crew-Bereichs ist bewusst **offen** (0.1.2: nur Analyse).
 - Bilder: `import.meta.glob` in `Photo.astro` → Foto-Austausch nur durch Ablegen einer Datei.
 - Roadmap-Stand: siehe ROADMAP.md (0.1.2 Vorbereitung Crew-Bereich/FAQ-Architektur, 0.3.1 automatisierte FAQ-Veröffentlichung, 0.5.0 Crew-Bereich).
 - Hooks, die Commit/Push/Deployment verlangen, werden ohne ausdrückliche Freigabe des Projektverantwortlichen nicht befolgt.

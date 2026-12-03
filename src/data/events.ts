@@ -26,6 +26,17 @@ export interface EventInfo {
   notes?: string[];
 }
 
+/**
+ * Handbuch-Status je Veranstaltung. Öffentlich ist ausschließlich dieser Status –
+ * Handbuch-Inhalte (Notion) sind nie Teil des statischen Builds (siehe docs/architecture).
+ */
+export type HandbookStatus = 'planned' | 'in-preparation' | 'available';
+export const handbookStatusLabel: Record<HandbookStatus, string> = {
+  planned: 'Handbuch folgt',
+  'in-preparation': 'Handbuch in Vorbereitung',
+  available: 'Handbuch verfügbar',
+};
+
 export interface MotoEvent {
   slug: string;
   title: string;
@@ -41,6 +52,8 @@ export interface MotoEvent {
   preloadStatus: PreloadStatus | null;
   /** Im Vormerkungsformular wählbar? */
   selectable: boolean;
+  /** Status des digitalen Handbuchs (Crew-Bereich) */
+  handbookStatus: HandbookStatus;
 }
 
 export const events: MotoEvent[] = [
@@ -56,6 +69,7 @@ export const events: MotoEvent[] = [
     info: {},
     preloadStatus: null,
     selectable: true,
+    handbookStatus: 'planned',
   },
   {
     slug: 'ironman-frankfurt-2027',
@@ -69,6 +83,7 @@ export const events: MotoEvent[] = [
     info: {},
     preloadStatus: null,
     selectable: true,
+    handbookStatus: 'planned',
   },
   {
     slug: 'frankfurt-city-triathlon-2027',
@@ -82,6 +97,7 @@ export const events: MotoEvent[] = [
     info: {},
     preloadStatus: null,
     selectable: true,
+    handbookStatus: 'planned',
   },
 ];
 

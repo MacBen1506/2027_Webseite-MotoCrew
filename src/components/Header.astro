@@ -1,5 +1,6 @@
 ---
 import { nav } from '../data/site';
+import Icon from './Icon.astro';
 const path = Astro.url.pathname;
 const isActive = (href: string) => path.startsWith(href);
 ---
@@ -10,11 +11,11 @@ const isActive = (href: string) => path.startsWith(href);
       <img src="/logo/motocrew-wordmark.svg" alt="MotoCrew" width="420" height="68" class="h-6 w-auto sm:h-7" />
     </a>
 
-    <nav aria-label="Hauptnavigation" class="hidden items-center gap-7 lg:flex">
+    <nav aria-label="Hauptnavigation" class="hidden items-center gap-5 xl:gap-7 lg:flex">
       {nav.map((i) => (
         <a href={i.href} aria-current={isActive(i.href) ? 'page' : undefined}
           class:list={['nav-link text-sm font-semibold transition-colors hover:text-white', isActive(i.href) ? 'text-white' : 'text-silver/80']}>
-          {i.label}
+          {i.icon && <Icon name={i.icon} size={14} class="mr-1.5 inline-block -translate-y-px text-neon" />}{i.label}
         </a>
       ))}
     </nav>
@@ -33,7 +34,7 @@ const isActive = (href: string) => path.startsWith(href);
         <li class="border-b border-line last:border-0">
           <a href={i.href} aria-current={isActive(i.href) ? 'page' : undefined}
             class:list={['flex min-h-12 items-center justify-between font-display text-lg font-bold', isActive(i.href) ? 'text-neon' : 'text-silver']}>
-            {i.label}<span class="text-neon/70" aria-hidden="true">→</span>
+            <span class="inline-flex items-center gap-2">{i.icon && <Icon name={i.icon} size={18} class="text-neon" />}{i.label}</span><span class="text-neon/70" aria-hidden="true">→</span>
           </a>
         </li>
       ))}

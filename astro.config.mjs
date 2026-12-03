@@ -10,6 +10,6 @@ export default defineConfig({
   devToolbar: { enabled: false },
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/vormerkung/danke') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/crew/') })],
   vite: { plugins: [tailwindcss()] },
 });

@@ -23,7 +23,7 @@ const hints = [
         <!-- 1 · Veranstaltungen -->
         <fieldset>
           <legend class="mb-1 flex items-center gap-3 font-display text-xl font-extrabold text-white sm:text-2xl"><span class="text-neon">1</span> Veranstaltungen</legend>
-          <div class="mb-4 mt-3 flex flex-wrap items-center justify-between gap-3" id="select-tools" hidden>
+          <div class="js-only mb-4 mt-3 flex-wrap items-center justify-between gap-3" id="select-tools">
             <label class="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
               <input type="checkbox" id="select-all" class="size-5 accent-[#dfff00]" />
               Alle verfügbaren auswählen
@@ -99,7 +99,6 @@ const hints = [
   const all = document.getElementById('select-all') as HTMLInputElement;
   const clear = document.getElementById('clear-all') as HTMLButtonElement;
   const count = document.getElementById('count') as HTMLElement;
-  const tools = document.getElementById('select-tools') as HTMLElement;
   const cbs = [...document.querySelectorAll<HTMLInputElement>('.event-cb')];
 
   // Das Formular überträgt in Version 0.1.1 nichts – auch nicht per Enter-Taste.
@@ -119,6 +118,5 @@ const hints = [
   // Vorauswahl über ?event=<slug> (mehrfach möglich)
   const pre = new URLSearchParams(location.search).getAll('event');
   cbs.forEach((c) => { if (pre.includes(c.value)) c.checked = true; });
-  tools.hidden = false;
   sync();
 </script>

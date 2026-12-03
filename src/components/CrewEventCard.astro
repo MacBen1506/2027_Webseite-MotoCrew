@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import { formatDate, handbookStatusLabel, type MotoEvent } from '../data/events';
+interface Props { event: MotoEvent }
+const { event } = Astro.props;
+---
+
+<article class="card card-link reveal group relative flex h-full flex-col p-5 sm:p-6">
+  <Icon name="lock" size={20} class="absolute right-5 top-5 text-neon" />
+  <h2 class="pr-8 font-display text-xl font-extrabold leading-tight text-white">{event.title}</h2>
+  <ul class="mt-4 space-y-1.5 text-sm">
+    <li class="flex items-center gap-2.5"><Icon name="calendar" size={17} class={event.date ? 'text-neon' : 'text-muted'} /><time datetime={event.date ?? undefined} class:list={[event.date ? 'font-semibold text-silver' : 'text-muted']}>{formatDate(event)}</time></li>
+    {event.location && <li class="flex items-center gap-2.5 text-muted"><Icon name="pin" size={17} />{event.location}</li>}
+    <li class="flex items-center gap-2.5 text-muted"><Icon name="book" size={17} />{handbookStatusLabel[event.handbookStatus]}</li>
+  </ul>
+  <div class="mt-6 flex-1"></div>
+  <a href={`/crew/${event.slug}/`} class="btn btn-outline w-full after:absolute after:inset-0 after:content-['']" aria-label={`Handbuch öffnen: ${event.title}`}>
+    <Icon name="lock" size={16} />Handbuch öffnen
+  </a>
+</article>

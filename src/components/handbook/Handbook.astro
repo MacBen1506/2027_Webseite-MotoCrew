@@ -1,0 +1,132 @@
+---
+import Icon from '../Icon.astro';
+import { slugify, type Handbook } from '../../lib/handbook';
+
+interface Props { handbook: Handbook }
+const { handbook } = Astro.props;
+const toc = handbook.blocks.filter((b) => b.type === 'heading' && b.level === 2) as { type: 'heading'; level: 2; text: string }[];
+const fmt = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const updated = fmt.format(new Date(handbook.lastUpdated + 'T00:00:00Z'));
+const tone = {
+  info: { icon: 'info', box: 'border-silver/25 bg-graphite', ic: 'text-neon' },
+  warning: { icon: 'alert', box: 'border-neon/60 bg-neon/5', ic: 'text-neon' },
+  safety: { icon: 'shield', box: 'border-neon/60 bg-neon/5', ic: 'text-neon' },
+} as const;
+---
+
+<article class="grid gap-8 lg:grid-cols-[14rem_1fr] lg:gap-14">
+  <aside class="lg:sticky lg:top-24 lg:self-start" aria-label="Inhalt des Handbuchs">
+    <details class="lg:open" open>
+      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-display text-sm font-bold uppercase tracking-[0.16em] text-neon lg:pointer-events-none [&::-webkit-details-marker]:hidden">Inhalt</summary>
+      <ol class="mt-2 space-y-1 border-l border-line pl-4 text-sm">
+        {toc.map((h) => <li><a href={`#${slugify(h.text)}`} class="block py-1 text-silver/80 hover:text-neon">{h.text}</a></li>)}
+      </ol>
+    </details>
+    <p class="mt-5 flex items-start gap-2 border-t border-line pt-4 text-xs text-muted"><Icon name="clock" size={14} class="mt-px shrink-0" /><span>Zuletzt aktualisiert: <time datetime={handbook.lastUpdated}>{updated}</time>{handbook.sample && ' (Beispieldatum)'}</span></p>
+  </aside>
+
+  <div class="min-w-0 space-y-6">
+    {handbook.blocks.map((b) => {
+      switch (b.type) {
+        case 'heading':
+          return b.level === 2
+            ? <h2 id={slugify(b.text)} class="mt-6 scroll-mt-24 border-b border-line pb-2 font-display text-2xl font-extrabold text-white first:mt-0">{b.text}</h2>
+            : <h3 id={slugify(b.text)} class="mt-4 scroll-mt-24 font-display text-lg font-bold text-white">{b.text}</h3>;
+        case 'paragraph':
+          return <p class="text-silver/90">{b.text}</p>;
+        case 'list':
+          return b.ordered
+            ? <ol class="list-decimal space-y-1.5 pl-5 text-silver/90 marker:text-neon">{b.items.map((i) => <li>{i}</li>)}</ol>
+            : <ul class="list-disc space-y-1.5 pl-5 text-silver/90 marker:text-neon">{b.items.map((i) => <li>{i}</li>)}</ul>;
+        case 'checklist':
+          return (
+            <div class="card p-5">
+              {b.title && <h3 class="mb-3 font-display text-lg font-bold text-white">{b.title}</h3>}
+              <ul class="space-y-2.5">
+                {b.items.map((i) => (
+                  <li class="flex items-start gap-3 text-silver/90">
+                    <span class:list={['mt-0.5 grid size-5 shrink-0 place-items-center border-2', i.done ? 'border-neon bg-neon text-ink' : 'border-silver/50']} aria-hidden="true">{i.done && <Icon name="check" size={13} />}</span>
+                    <span><span class="sr-only">{i.done ? 'Erledigt: ' : 'Offen: '}</span>{i.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        case 'callout':
+          return (
+            <div class:list={['flex gap-4 border-l-4 p-5', tone[b.variant].box]} role="note">
+              <Icon name={tone[b.variant].icon} size={22} class={`mt-0.5 shrink-0 ${tone[b.variant].ic}`} />
+              <div>{b.title && <p class="font-display font-bold text-white">{b.title}</p>}<p class="text-silver/90">{b.text}</p></div>
+            </div>
+          );
+        case 'table':
+          return (
+            <div class="overflow-x-auto border border-line" tabindex="0" role="region" aria-label={b.caption ?? 'Tabelle'}>
+              <table class="w-full min-w-[28rem] border-collapse text-left text-sm">
+                {b.caption && <caption class="border-b border-line bg-graphite p-3 text-left font-display font-bold text-white">{b.caption}</caption>}
+                <thead class="bg-graphite text-neon"><tr>{b.head.map((h) => <th scope="col" class="p-3 font-display font-bold">{h}</th>)}</tr></thead>
+                <tbody class="divide-y divide-line">{b.rows.map((r) => <tr>{r.map((c) => <td class="p-3 text-silver/90">{c}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          );
+        case 'image':
+          return (
+            <figure>
+              {b.src
+                ? <img src={b.src} alt={b.alt} loading="lazy" class="w-full border border-line" />
+                : <div class="photo photo-ph aspect-[16/8]" role="img" aria-label={`Platzhalter: ${b.alt}`}><div class="ph-inner"><Icon name="camera" size={26} /><span class="ph-label">Bild folgt</span></div></div>}
+              {b.caption && <figcaption class="mt-2 text-sm text-muted">{b.caption}</figcaption>}
+            </figure>
+          );
+        case 'downloads':
+          return (
+            <div>
+              {b.title && <h3 class="mb-3 font-display text-lg font-bold text-white">{b.title}</h3>}
+              <ul class="space-y-2">
+                {b.items.map((d) => (
+                  <li class="card flex items-center gap-4 p-4">
+                    <span class="icon-box"><Icon name="download" size={20} /></span>
+                    <span class="min-w-0 flex-1"><span class="block font-semibold text-white">{d.label}</span>{d.meta && <span class="text-sm text-muted">{d.meta}</span>}</span>
+                    {d.href ? <a href={d.href} class="btn btn-outline btn-sm" download>Herunterladen</a> : <span class="text-xs font-semibold text-muted">Nicht verfügbar</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        case 'contacts':
+          return (
+            <ul class="grid gap-3 sm:grid-cols-2">
+              {b.items.map((c) => (
+                <li class="card flex gap-4 p-5">
+                  <span class="icon-box"><Icon name="user" size={20} /></span>
+                  <div class="min-w-0"><p class="font-display font-bold text-white">{c.name}</p><p class="text-sm text-muted">{c.role}</p>
+                    {c.phone && <p class="mt-2 flex items-center gap-2 text-sm"><Icon name="phone" size={15} class="text-neon" />{c.phone}</p>}
+                    {c.email && <p class="mt-1 flex items-center gap-2 break-all text-sm"><Icon name="mail" size={15} class="text-neon" />{c.email}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          );
+        case 'times':
+          return (
+            <ul class="divide-y divide-line border border-line">
+              {b.items.map((t) => <li class="flex items-center justify-between gap-4 p-4"><span class="flex items-center gap-3 text-silver/90"><Icon name="clock" size={18} class="text-neon" />{t.label}</span><span class="font-display font-bold text-white">{t.time}</span></li>)}
+            </ul>
+          );
+        case 'meetingpoint':
+          return (
+            <div class="card flex gap-4 p-5">
+              <span class="icon-box"><Icon name="pin" size={20} /></span>
+              <div><p class="font-display text-lg font-bold text-white">{b.name}</p>{b.address && <p class="text-silver/90">{b.address}</p>}{b.notes && <p class="mt-2 text-sm text-muted">{b.notes}</p>}</div>
+            </div>
+          );
+        case 'facts':
+          return (
+            <dl class="grid gap-px border border-line bg-line sm:grid-cols-2">
+              {b.items.map((f) => <div class="bg-ink p-4"><dt class="text-xs font-bold uppercase tracking-[0.14em] text-neon">{f.label}</dt><dd class="mt-1 text-silver/90">{f.value}</dd></div>)}
+            </dl>
+          );
+      }
+    })}
+  </div>
+</article>

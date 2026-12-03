@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo/motocrew-logo.webp';
 import { nav, footerLegal, site } from '../data/site';
+import Icon from './Icon.astro';
 const year = new Date().getFullYear();
 ---
 
@@ -15,7 +16,7 @@ const year = new Date().getFullYear();
       </div>
       <nav aria-label="Footer-Navigation">
         <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
-          {nav.map((i) => <li><a href={i.href} class="text-silver/90 hover:text-neon">{i.label}</a></li>)}
+          {nav.map((i) => <li><a href={i.href} class="inline-flex items-center gap-1.5 text-silver/90 hover:text-neon">{i.icon && <Icon name={i.icon} size={14} class="text-neon" />}{i.label}</a></li>)}
           <li><a href="/vormerkung/" class="font-semibold text-neon hover:underline">Vormerken</a></li>
         </ul>
       </nav>

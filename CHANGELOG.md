@@ -1,6 +1,27 @@
 # Changelog
 Format: [Keep a Changelog](https://keepachangelog.com/de/), Versionierung nach SemVer.
 
+## [0.1.2] – Vorbereitung Crew-Bereich und FAQ-Architektur (freigegeben)
+### Crew-Bereich (nur visuelle Vorschau)
+- Navigationspunkt „Crew-Bereich“ mit Schloss-Icon in Desktop-/mobiler Navigation und Footer; „Vormerken“-Button unverändert.
+- `/crew/` („Dein Einsatz. Deine Infos.“): Veranstaltungskarten aus der bestehenden Datenquelle (Name, Datum falls bestätigt, Ort, Handbuchstatus, „Handbuch öffnen“, Schloss).
+- `/crew/<slug>/`: wiederverwendbare Passwortmaske (Anzeigen/Verbergen, vorbereitete Fehlermeldungen, Rückkehr zur Übersicht). Absenden deaktiviert; keine Prüfung, keine Passwörter, keine Übertragung.
+- `/crew/handbuch-vorschau/`: Handbuch-Darstellung (Überschriften, Absätze, Listen, Checklisten, Hinweis-/Sicherheitskästen, Tabellen, Bilder, Downloads, Ansprechpartner, Einsatzzeiten, Treffpunkte, Fakten, „Zuletzt aktualisiert“) mit ausschließlich gekennzeichneten Beispieldaten.
+- Alle `/crew/*`-Seiten `noindex` und aus der Sitemap ausgeschlossen. Events erhalten nur `handbookStatus` (kein Inhalt).
+### FAQ-Architektur
+- Alle FAQs in einer typisierten Quelle (`src/lib/faq.ts`, `src/data/faq.local.ts`) mit ID, Frage, Antwort, Kategorie, Reihenfolge, Veröffentlichen, Startseite/Mitmachen anzeigen, Zuletzt bearbeitet/veröffentlicht, Veröffentlichungsstatus. Bestehende Fragen/Antworten erhalten.
+- Freigabelogik (`publish` UND `status === published`), Platzierungsfilter, Kategorie-Gruppierung auf der FAQ-Seite, Datenvalidierung mit Build-Abbruch. Zwei Testeinträge (Entwurf/archiviert) belegen die Filterung.
+- Generische `ContentSource<T>`-Abstraktion für den späteren Notion-Adapter und weitere Projekte.
+### Dokumentation
+- `docs/architecture/automation-notion-n8n-github.md` (Ablauf, Änderungserkennung, Validierung, Fehlerbehandlung, Erhalt der letzten Version, Zugangsdaten, Build-Vermeidung).
+- `docs/architecture/crew-area-security-options.md` (PHP, Plesk-Schutz, n8n, separater Dienst; Hashing, Sitzungen, Rate-Limit, Datei-Schutz; Vor-/Nachteile, vorläufige Empfehlung, **keine Entscheidung**).
+- CLAUDE.md, README.md, ROADMAP.md, package.json (0.1.2) aktualisiert.
+### Dokumentation (Ergänzung vor Sicherung)
+- Neu: `docs/architecture/infrastructure-and-release.md` (Hosting-Topologie Phasedrei / Hetzner „Plattform2026“, Kommunikation ausschließlich über Notion + n8n, Release-Gate mit Inventar aller Vorschau-/Testartefakte).
+- CLAUDE.md, ROADMAP.md, README.md und beide Architekturdokumente entsprechend ergänzt (Plattform2026 für n8n und möglichen Crew-Dienst, Abstimmung der Sicherheitsarchitektur vor 0.5.0).
+### Behobene Fehler
+- „Ohne JavaScript sichtbar“: Die CSS-Einblendung der Seitenköpfe (`.hero-in`) setzte Inhalte ohne JavaScript für ca. 1 s auf `opacity:0`. Das war ein echtes Problem (nicht nur ein Messartefakt). Animationen laufen jetzt nur noch mit der `.js`-Klasse; ohne JavaScript ist alles sofort sichtbar.
+
 ## [Dokumentation nach 0.1.1]
 - Neue verbindliche Anforderungen in CLAUDE.md/ROADMAP.md/README.md aufgenommen: geschützter Crew-Bereich (0.5.0) und FAQ-Verwaltung über Notion mit automatisierter Veröffentlichung (0.3.0/0.3.1); Roadmap um 0.1.2, 0.3.1, 0.5.0 erweitert. Keine funktionale Implementierung.
 

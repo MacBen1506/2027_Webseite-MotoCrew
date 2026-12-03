@@ -115,9 +115,10 @@
 .reveal.reveal-ready:not(.is-visible) { opacity: 0; transform: translateY(16px); }
 
 @keyframes hero-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.hero-in { animation: hero-in 0.8s var(--ease-out-quart) both; }
-.hero-in-2 { animation-delay: 0.1s; }
-.hero-in-3 { animation-delay: 0.2s; }
+/* Einblenden nur mit JS (Klasse .js im <head>) – ohne JS sind Inhalte sofort sichtbar */
+.js .hero-in { animation: hero-in 0.8s var(--ease-out-quart) both; }
+.js .hero-in-2 { animation-delay: 0.1s; }
+.js .hero-in-3 { animation-delay: 0.2s; }
 
 /* Navigation */
 .nav-link { position: relative; padding-block: 0.4rem; }
@@ -140,3 +141,7 @@
 .pick:has(input:focus-visible) { outline: 3px solid var(--color-neon); outline-offset: 2px; }
 .pick-box { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none; margin-top: 0.15rem; border: 2px solid rgb(229 231 235 / 0.5); color: transparent; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
 .pick:has(input:checked) .pick-box { background: var(--color-neon); border-color: var(--color-neon); color: var(--color-ink); }
+
+/* Nur mit JavaScript sichtbar (Klasse .js wird synchron im <head> gesetzt → kein Layout-Sprung) */
+.js-only { display: none; }
+.js .js-only { display: flex; }

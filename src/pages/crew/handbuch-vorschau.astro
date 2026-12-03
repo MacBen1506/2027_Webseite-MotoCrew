@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Handbook from '../../components/handbook/Handbook.astro';
+import Icon from '../../components/Icon.astro';
+import { sampleHandbook } from '../../data/crew/handbook-sample';
+---
+
+<BaseLayout title="Beispiel-Handbuch (Darstellungsvorschau)" description="Darstellungsvorschau eines digitalen Handbuchs mit Beispieldaten." noindex>
+  <section class="border-b border-line">
+    <div class="container-mc py-8 sm:py-10">
+      <a href="/crew/" class="flex w-fit items-center gap-2 text-sm font-semibold text-silver/80 hover:text-neon"><Icon name="arrowleft" size={16} />Crew-Übersicht</a>
+      <p class="eyebrow mt-6">Handbuch · {sampleHandbook.eventName}</p>
+      <h1 class="h-page mt-3">{sampleHandbook.title}</h1>
+      <p class="mt-5 inline-flex items-start gap-2 border border-dashed border-neon/40 px-3 py-2 text-xs font-semibold text-neon"><Icon name="info" size={16} class="mt-px shrink-0" /><span>Beispieldaten: Diese Seite zeigt nur die Darstellung. Sie enthält keine echten Inhalte.</span></p>
+    </div>
+  </section>
+  <section class="section-sm"><div class="container-mc"><Handbook handbook={sampleHandbook} /></div></section>
+</BaseLayout>

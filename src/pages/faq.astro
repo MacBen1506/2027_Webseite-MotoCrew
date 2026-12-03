@@ -3,10 +3,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import FaqList from '../components/FaqList.astro';
 import InviteBand from '../components/InviteBand.astro';
+import { getFaqs, getFaqsByCategory } from '../lib/faq';
+
+const groups = await getFaqsByCategory();
+const all = await getFaqs({ placement: 'faq' });
 ---
 
 <BaseLayout title="FAQ" description="Häufig gestellte Fragen zur MotoCrew, zum freiwilligen Engagement und zur unverbindlichen Vormerkung.">
   <PageHeader eyebrow="FAQ" title="Häufig gestellte Fragen" />
-  <section class="section-sm"><div class="container-mc max-w-3xl"><FaqList /></div></section>
+  <section class="section-sm">
+    <div class="container-mc max-w-3xl space-y-10">
+      {groups.map((g) => (
+        <div>
+          <h2 class="mb-3 font-display text-xl font-extrabold text-white"><span class="text-neon">{g.category}</span></h2>
+          <FaqList items={g.items} jsonLd={false} />
+        </div>
+      ))}
+      <script type="application/ld+json" set:html={JSON.stringify({
+        '@context': 'https://schema.org', '@type': 'FAQPage',
+        mainEntity: all.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+      })} />
+    </div>
+  </section>
   <InviteBand />
 </BaseLayout>

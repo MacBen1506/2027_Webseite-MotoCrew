@@ -12,13 +12,16 @@ export const site = {
   requirements: [] as string[],
 } as const;
 
-export const nav = [
+export interface NavItem { label: string; href: string; icon?: string }
+
+export const nav: NavItem[] = [
   { label: 'Über uns', href: '/ueber-uns/' },
   { label: 'Veranstaltungen', href: '/veranstaltungen/' },
   { label: 'Mitmachen', href: '/mitmachen/' },
   { label: 'FAQ', href: '/faq/' },
   { label: 'Kontakt', href: '/kontakt/' },
-] as const;
+  { label: 'Crew-Bereich', href: '/crew/', icon: 'lock' },
+];
 
 export const footerLegal = [
   { label: 'Impressum', href: '/impressum/' },
